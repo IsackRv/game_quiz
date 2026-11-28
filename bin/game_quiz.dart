@@ -1,6 +1,10 @@
 import 'dart:io';
-
-void main() {
+const verde = '\x1B[32m';
+const vermelho = '\x1B[31m';
+const azul = '\x1B[36m';
+const amarelo = '\x1B[33m';
+const reset = '\x1B[0m';
+void iniciarJogo() {
   print('====================================');
   print('     GAME QUIZ - DESAFIO GAMER');
   print('====================================');
@@ -62,6 +66,7 @@ void main() {
     ],
   ];
 
+perguntas.shuffle();
   for (int i = 0; i < perguntas.length; i++) {
     final p = perguntas[i];
 
@@ -89,12 +94,11 @@ void main() {
     } while (!['A', 'B', 'C', 'D'].contains(resposta));
 
     if (resposta == p[5]) {
-      print('Resposta correta! +10 pontos');
+      print('${verde}Resposta correta! +10 pontos$reset');
       pontos += 10;
       acertos++;
     } else {
-      print('Resposta errada! Alternativa correta: ${p[5]}');
-    }
+print('${vermelho}Resposta errada! Alternativa correta: ${p[5]}$reset');    }
 
     print('Pontuacao atual: $pontos');
   }
@@ -117,5 +121,83 @@ void main() {
     print('Classificacao: Gamer Iniciante!');
   }
 
+salvarPontuacao(nome, pontos);
   print('Obrigado por jogar!');
+}
+
+void main() {
+  while (true) {
+    print('${azul}====================================$reset');
+print('${azul}       GAME QUIZ - DESAFIO GAMER$reset');
+print('${azul}====================================$reset');
+print('${verde}[1] Iniciar jogo$reset');
+print('${amarelo}[2] Ranking de jogadores$reset');
+print('${azul}[3] Regras do jogo$reset');
+print('${vermelho}[4] Sair$reset');
+print('${azul}====================================$reset');
+
+    stdout.write('Escolha uma opcao: ');
+    String? opcao = stdin.readLineSync();
+
+    switch (opcao?.trim()) {
+      case '1':
+        iniciarJogo();
+        break;
+
+      case '2':
+        mostrarRanking();
+        break;
+
+      case '3':
+        print('\nREGRAS DO JOGO');
+        print('O quiz possui 10 perguntas.');
+        print('Cada acerto vale 10 pontos.');
+        print('Responda com A, B, C ou D.');
+        print('Pontuacao maxima: 100 pontos.');
+        break;
+
+      case '4':
+      case null:
+        print('Obrigado por jogar!');
+        return;
+
+      default:
+        print('Opcao invalida!');
+    }
+  }
+}
+
+void salvarPontuacao(String nome, int pontos) {
+  final arquivo = File('ranking.txt');
+
+  arquivo.writeAsStringSync(
+    '$nome|$pontos\n',
+    mode: FileMode.append,
+  );
+}
+
+void mostrarRanking() {
+  final arquivo = File('ranking.txt');
+
+  print('\n====================================');
+  print('       RANKING DE JOGADORES');
+  print('====================================');
+
+  if (!arquivo.existsSync()) {
+    print('Nenhum jogador cadastrado ainda.');
+    return;
+  }
+
+  final jogadores = arquivo.readAsLinesSync()
+      .where((linha) => linha.contains('|'))
+      .map((linha) => linha.split('|'))
+      .where((dados) => dados.length == 2)
+      .toList();
+
+  jogadores.sort((a, b) =>
+      int.parse(b[1]).compareTo(int.parse(a[1])));
+
+  for (int i = 0; i < jogadores.length; i++) {
+    print('${i + 1} - ${jogadores[i][0]}: ${jogadores[i][1]} pontos');
+  }
 }
