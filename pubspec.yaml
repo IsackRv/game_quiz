@@ -1,6 +1,8 @@
-analyzer:
-  exclude: []
+name: game_quiz
+description: Quiz de conhecimentos sobre jogos eletronicos.
+version: 1.0.0
 
-linter:
-  rules:
-    avoid_print: false
+environment:
+  sdk: ^3.14.1
+
+dependencies: {}
